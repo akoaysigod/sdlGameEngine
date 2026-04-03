@@ -2,3 +2,7 @@ build/
 .vs/
 *.xcodeproj
 .dir-locals.el
+CMakeFiles/
+CMakeCache.txt
+Makefile
+*.cmake

@@ -1,17 +1,26 @@
 # Dependencies
-SDL2, 2.0.7
-SDL2_image, 2.0.2
-SDL2_ttf, 2.0.14
-SDL2_mixer, 2.0.2
-Note: For MacOS builds I am assuming a brew install SDL2*. For Windows I hardcoded everything.
-Linux: uuid-dev is also required.
-CMake, at least 3.9.0
+SDL3 (tested with 3.4)
+SDL3_image (tested with 3.4)
+SDL3_ttf (tested with 3.2)
+SDL3_mixer, optional and currently disabled, see below
+
+Dependencies are located with `find_package`, so anything that installs the SDL3 CMake
+config files works (Homebrew, distro packages, vcpkg, or building SDL yourself and
+pointing `CMAKE_PREFIX_PATH` at it).
+- macOS: `brew install sdl3 sdl3_image sdl3_ttf`
+- Linux: also requires libuuid (`uuid-dev` on Debian/Ubuntu)
+
+CMake, at least 3.16
+
+Audio: the `sound` module still uses the old SDL2_mixer API, which SDL3_mixer 3.x removed,
+so it is excluded from the build. `-DUSE_SDL_MIXER=ON` will not compile until it is
+ported to the new `MIX_*` API.
 
 C++17, although I think this can be downgraded as I removed all the features
 being used, I may add some back in the future though.
 
-Everything was tested using clang 5.0 and Visual Studio 17. Also seems to work fine
-with Apple's clang 9+ or whatever the current compiler that ships with XCode is.
+Originally tested using clang 5.0 and Visual Studio 17. The SDL3 port has been built
+with Apple clang 21.
 
 # build
 ```sh
@@ -31,7 +40,7 @@ I don't generally develop on Windows machines.
 
 # basic example usage
 ```c++
-#include <SDL.h>
+#include <SDL3/SDL.h>
 #include <ge/GameTimer.h>
 #include <ge/Init.h>
 #include <ge/Renderer.h>
@@ -44,7 +53,7 @@ const int SCREEN_WIDTH = 800;
 const int SCREEN_HEIGHT = 600;
 
 void run() {
-  // window position (100, 100)
+  // window position (100, 100), SDL_WINDOWPOS_CENTERED also works
   auto window = ge::Window("window", 100, 100, SCREEN_WIDTH, SCREEN_HEIGHT);
   // RGB color, will render a black window
   auto renderer = std::make_shared<ge::Renderer>(window, 0, 0, 0);
@@ -59,7 +68,7 @@ void run() {
     gameTimer.startCap();
     SDL_PumpEvents();
     double delta = gameTimer.update();
-    const Uint8 *keyState = SDL_GetKeyboardState(nullptr);
+    const bool *keyState = SDL_GetKeyboardState(nullptr);
     if (keyState[SDL_SCANCODE_ESCAPE]) {
       shouldQuit = true;
     }
@@ -86,15 +95,9 @@ int main() {
     return 1;
   }
 
-  if (!ge::Init::SDLAudio()) {
-    ge::Init::quitSDLAudio();
-    return 1;
-  }
-
   run();
 
   ge::Init::quitTTF();
-  ge::Init::quitSDLAudio();
   ge::Init::quitSDL();
 
   return 0;
@@ -106,7 +109,7 @@ So much boilerplate :(. I will abstract some of this stuff someday.
 
 # Todo
 Wrap SDL IO.
-Unhardcode SDL for Windows.
+Port the sound module to the SDL3_mixer 3.x API.
 Figure out how to compile with CMake on Windows without opening VS.
 
 # Useful snippets

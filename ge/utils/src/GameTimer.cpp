@@ -1,6 +1,6 @@
 #include "../include/ge/GameTimer.h"
 
-#include <SDL.h>
+#include <SDL3/SDL.h>
 
 using namespace ge;
 
@@ -16,9 +16,9 @@ void GameTimer::startCap() {
 }
 
 void GameTimer::capFrameRate() {
-  uint32_t loopTime = SDL_GetTicks() - capTime;
+  uint64_t loopTime = SDL_GetTicks() - capTime;
   if (loopTime < stepsPerFrame) {
-    SDL_Delay(stepsPerFrame - loopTime);
+    SDL_Delay((Uint32)(stepsPerFrame - loopTime));
   }
 }
 

@@ -8,5 +8,7 @@ add_library(actions
 )
 target_include_directories(actions
   PUBLIC include/
-  PUBLIC ${SDL_INCLUDE_DIR}
-  )
+)
+target_link_libraries(actions
+  PUBLIC SDL3::SDL3
+)

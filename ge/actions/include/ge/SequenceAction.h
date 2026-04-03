@@ -17,6 +17,6 @@ namespace ge {
   private:
     const std::vector<std::shared_ptr<Action>> actions;
     //std::vector<std::shared_ptr<Action>>::iterator currentAction;
-    int currentAction = 0;
+    std::size_t currentAction = 0;
   };
 }

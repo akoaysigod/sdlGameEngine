@@ -8,7 +8,9 @@ add_library(rendering
 )
 target_include_directories(rendering
   PUBLIC include/
-  PUBLIC ${SDL_INCLUDE_DIR}
-  PRIVATE ${SDL_IMAGE_INCLUDE_DIR}
-  PRIVATE ${SDL_TTF_INCLUDE_DIR}
+)
+target_link_libraries(rendering
+  PUBLIC SDL3::SDL3
+  PRIVATE SDL3_image::SDL3_image
+  PUBLIC SDL3_ttf::SDL3_ttf
 )
