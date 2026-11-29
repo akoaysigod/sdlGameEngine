@@ -15,9 +15,10 @@ namespace ge {
     static void quitSDL();
     static void quitTTF();
 
-#ifdef GE_USE_MIXER
+    // Initializes SDL3_mixer. Create a ge::Mixer afterwards to play sound.
     static bool SDLAudio();
+    // Frees every SDL3_mixer object, so destroy all ge::Mixer, Audio, Track,
+    // MusicPlayer and SfxPlayer instances before calling this.
     static void quitSDLAudio();
-#endif
   };
 }
