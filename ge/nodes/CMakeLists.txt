@@ -7,6 +7,8 @@ add_library(nodes
 )
 target_include_directories(nodes
   PUBLIC include/
-  PUBLIC ${SDL_INCLUDE_DIR}
-  PRIVATE ${SDL_IMAGE_INCLUDE_DIR}
+)
+target_link_libraries(nodes
+  PUBLIC SDL3::SDL3
+  PUBLIC utils
 )

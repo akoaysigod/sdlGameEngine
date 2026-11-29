@@ -27,6 +27,6 @@ namespace ge {
     int y;
     int sPosY = 0;
 
-    void moveBy(std::shared_ptr<Node> node, int x, int y);
+    void moveBy(std::shared_ptr<Node> node, int x, int y, double progress);
   };
 }

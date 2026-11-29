@@ -1,6 +1,6 @@
 #pragma once
 
-#include <SDL.h>
+#include <SDL3/SDL.h>
 
 #include <memory>
 #include <string>
@@ -15,6 +15,9 @@ namespace ge {
             const SDL_Rect &clipRect,
             const int width,
             const int height);
+
+    // init and initFont return nullptr if the image can't be loaded or the text
+    // can't be rendered (the reason is printed to stderr); check before using.
     static std::shared_ptr<Texture> init(const std::string &fileName,
                                          const std::shared_ptr<Renderer> &renderer);
 

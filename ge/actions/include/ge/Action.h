@@ -28,6 +28,6 @@ namespace ge {
     Easing func;
     ActionCompletion completion;
     bool hasCompleted = false;
-    double pointAtTime();
+    double pointAtTime(double elapsed) const;
   };
 }

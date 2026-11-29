@@ -1,5 +1,6 @@
 #include "../include/ge/Action.h"
 
+#include <algorithm>
 #include <iostream>
 
 using namespace ge;
@@ -11,8 +12,12 @@ Action::Action(bool isForever,
   duration(duration),
   func(func) {}
 
-double Action::pointAtTime() {
-  return timer / duration;
+// Normalized progress in [0, 1] for the given elapsed time.
+double Action::pointAtTime(double elapsed) const {
+  if (duration <= 0.0) {
+    return 1.0;
+  }
+  return std::clamp(elapsed / duration, 0.0, 1.0);
   //auto normal = timer / duration;
   //return func.pointAtTime(normal);
 }

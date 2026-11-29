@@ -4,5 +4,17 @@ add_library(utils
 )
 target_include_directories(utils
   PUBLIC include/
-  PUBLIC ${SDL_INCLUDE_DIR}
 )
+target_link_libraries(utils
+  PUBLIC SDL3::SDL3
+)
+
+# UUID.h is header-only, so its platform library must propagate to consumers
+if(APPLE)
+  find_library(CFLIB CoreFoundation)
+  target_link_libraries(utils PUBLIC ${CFLIB})
+elseif(UNIX)
+  target_link_libraries(utils PUBLIC LibUUID::UUID)
+elseif(WIN32)
+  target_link_libraries(utils PUBLIC ole32)  # CoCreateGuid
+endif()

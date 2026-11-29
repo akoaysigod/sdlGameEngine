@@ -3,6 +3,7 @@
 #include "../../nodes/include/ge/Node.h"
 #include "../../utils/include/ge/Point.h"
 
+#include <cmath>
 #include <iostream>
 
 using namespace ge;
@@ -38,14 +39,15 @@ void MoveAction::run(std::shared_ptr<Node> node, double delta) {
     sPosY = node->getY();
   }
 
-  moveBy(node, x, y);
+  // Position from the time *after* this frame's delta. Action::run advances the
+  // timer and may mark the action complete (or reset it when forever), so using
+  // the pre-advance timer would leave the node one step short of its target.
+  moveBy(node, x, y, pointAtTime(timer + delta));
 
   Action::run(node, delta);
 }
 
-void MoveAction::moveBy(std::shared_ptr<Node> node, int x, int y) {
-  auto time = pointAtTime();
-
-  node->setX(sPosX + (x * time));
-  node->setY(sPosY + (y * time));
+void MoveAction::moveBy(std::shared_ptr<Node> node, int x, int y, double progress) {
+  node->setX(sPosX + static_cast<int>(std::lround(x * progress)));
+  node->setY(sPosY + static_cast<int>(std::lround(y * progress)));
 }

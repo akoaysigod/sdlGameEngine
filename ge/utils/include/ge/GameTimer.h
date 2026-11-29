@@ -19,6 +19,6 @@ private:
   double startTime;
   double delta;
   uint64_t frames;
-  uint32_t capTime;
+  uint64_t capTime;
 };
 }

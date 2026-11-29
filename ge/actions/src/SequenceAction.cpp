@@ -14,16 +14,21 @@ std::shared_ptr<SequenceAction> SequenceAction::init(std::vector<std::shared_ptr
   return std::make_shared<SequenceAction>(actions, duration);
 }
 
+// Completion is driven by the children rather than the summed duration: the
+// summed duration can run out before the last child has finished, which cut
+// the final action short.
 void SequenceAction::run(std::shared_ptr<Node> node, double delta) {
-  if (actions[currentAction]->completed()) {
-    currentAction += 1;
+  if (currentAction < actions.size()) {
+    actions[currentAction]->run(node, delta);
+    if (actions[currentAction]->completed()) {
+      currentAction += 1;
+    }
   }
 
-  if (currentAction >= actions.size()) {
-    Action::run(node, delta);
-    return;
+  if (currentAction >= actions.size() && !hasCompleted) {
+    hasCompleted = true;
+    if (completion) {
+      completion();
+    }
   }
-
-  actions[currentAction]->run(node, delta);
-  Action::run(node, delta);
 }

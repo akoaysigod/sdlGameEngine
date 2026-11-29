@@ -10,11 +10,14 @@ namespace ge {
   class Init {
   public:
     static bool SDL();
-    static bool SDLAudio();
     static bool SDLTTF();
 
     static void quitSDL();
-    static void quitSDLAudio();
     static void quitTTF();
+
+#ifdef GE_USE_MIXER
+    static bool SDLAudio();
+    static void quitSDLAudio();
+#endif
   };
 }

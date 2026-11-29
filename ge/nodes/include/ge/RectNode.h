@@ -1,6 +1,6 @@
 #pragma once
 
-#include <SDL.h>
+#include <SDL3/SDL.h>
 
 #include "Node.h"
 #include "../../../rendering/include/ge/Renderable.h"
