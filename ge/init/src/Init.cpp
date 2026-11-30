@@ -2,9 +2,7 @@
 
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
-#ifdef GE_USE_MIXER
 #include <SDL3_mixer/SDL_mixer.h>
-#endif
 
 #include <iostream>
 
@@ -20,15 +18,13 @@ bool Init::SDL() {
   return true;
 }
 
-#ifdef GE_USE_MIXER
 bool Init::SDLAudio() {
-  if (Mix_OpenAudio(0, NULL) < 0) {
-    std::cout << Mix_GetError() << std::endl;
+  if (!MIX_Init()) {
+    std::cout << SDL_GetError() << std::endl;
     return false;
   }
   return true;
 }
-#endif
 
 bool Init::SDLTTF() {
   if (!TTF_Init()) {
@@ -41,11 +37,9 @@ void Init::quitSDL() {
   SDL_Quit();
 }
 
-#ifdef GE_USE_MIXER
 void Init::quitSDLAudio() {
-  Mix_Quit();
+  MIX_Quit();
 }
-#endif
 
 void Init::quitTTF() {
   TTF_Quit();

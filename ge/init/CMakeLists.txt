@@ -7,8 +7,5 @@ target_include_directories(init
 target_link_libraries(init
   PUBLIC SDL3::SDL3
   PRIVATE SDL3_ttf::SDL3_ttf
+  PRIVATE SDL3_mixer::SDL3_mixer
 )
-if(USE_SDL_MIXER)
-  target_link_libraries(init PRIVATE SDL3_mixer::SDL3_mixer)
-  target_compile_definitions(init PUBLIC GE_USE_MIXER)
-endif()

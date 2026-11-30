@@ -2,25 +2,20 @@
 SDL3 (tested with 3.4)
 SDL3_image (tested with 3.4)
 SDL3_ttf (tested with 3.2)
-SDL3_mixer, optional and currently disabled, see below
+SDL3_mixer (tested with 3.2)
 
 Dependencies are located with `find_package`, so anything that installs the SDL3 CMake
 config files works (Homebrew, distro packages, vcpkg, or building SDL yourself and
 pointing `CMAKE_PREFIX_PATH` at it).
-- macOS: `brew install sdl3 sdl3_image sdl3_ttf`
+- macOS: `brew install sdl3 sdl3_image sdl3_ttf sdl3_mixer`
 - Linux: also requires libuuid (`uuid-dev` on Debian/Ubuntu)
 
 CMake, at least 3.16
 
-Audio: the `sound` module still uses the old SDL2_mixer API, which SDL3_mixer 3.x removed,
-so it is excluded from the build. `-DUSE_SDL_MIXER=ON` will not compile until it is
-ported to the new `MIX_*` API.
-
-C++17, although I think this can be downgraded as I removed all the features
-being used, I may add some back in the future though.
+C++20 (designated initializers are used for audio play options).
 
 Originally tested using clang 5.0 and Visual Studio 17. The SDL3 port has been built
-with Apple clang 21.
+with Apple clang 21 and GCC 15.
 
 # build
 ```sh
@@ -107,9 +102,79 @@ int main() {
 
 So much boilerplate :(. I will abstract some of this stuff someday.
 
+# audio
+Call `ge::Init::SDLAudio()` after `ge::Init::SDL()` to start SDL3_mixer.
+
+Like `Renderer` for textures, a `Mixer` is created once and passed to everything that plays
+sound. Volumes are gains: `1.0` is unchanged, `0.0` is silent, above `1.0` is louder. Times
+are milliseconds.
+
+- `MusicPlayer` streams a song and loops it. Music is exclusive: starting one stops any other,
+  fading it out over the new song's `fadeInMs`, which gives a crossfade.
+- `SfxPlayer` decodes a short sound up front, and repeated plays overlap (8 voices by default).
+- `Track` is what both are built on. Use it for anything else: layered music, ambience,
+  seeking, speed/pitch, panning, 3D position, a callback when playback stops.
+- `Audio` is loaded sound data, which can be shared between tracks.
+- Volume is layered: a track's own volume (e.g. per sound effect) times its tags' volumes
+  (`Mixer::setTagVolume`, for music/effects sliders) times the mixer's master volume.
+- Every class has `getCPtr()` for SDL3_mixer features that aren't wrapped.
+
+```c++
+#include <ge/Audio.h>
+#include <ge/Init.h>
+#include <ge/Mixer.h>
+#include <ge/MusicPlayer.h>
+#include <ge/SfxPlayer.h>
+#include <ge/Track.h>
+
+void runWithSound() {
+  // opens the default playback device
+  auto mixer = std::make_shared<ge::Mixer>();
+
+  ge::MusicPlayer title(mixer, "./title.ogg");
+  ge::MusicPlayer level(mixer, "./level.ogg");
+  title.play();                                  // loops forever by default
+  level.play({.loops = -1, .fadeInMs = 1000});   // crossfades from title over 1s
+
+  ge::SfxPlayer jump(mixer, "./jump.wav");
+  ge::SfxPlayer explosion(mixer, "./explosion.wav");
+  explosion.setVolume(1.5f);                     // louder than other effects
+  jump.play()->setPan(-0.5f);                    // this copy plays slightly left
+  jump.play({.fadeInMs = 50})->setSpeed(1.2f);   // this one higher and faster
+
+  // a rain loop under the music, positioned to the right
+  ge::Track rain(mixer, ge::Audio::init(mixer, "./rain.ogg", ge::Audio::Load::Stream));
+  rain.setVolume(0.3f);
+  rain.setPan(0.8f);
+  rain.play({.loops = -1});
+
+  // volume sliders: scale every track with the tag, keeping each one's own volume,
+  // so the explosion stays louder than the jump
+  mixer->setTagVolume(ge::Mixer::MUSIC_TAG, 0.6f);
+  mixer->setTagVolume(ge::Mixer::SFX_TAG, 0.8f);
+
+  // pause effects (not music) behind a menu, slow motion for everything
+  mixer->pauseTag(ge::Mixer::SFX_TAG);
+  mixer->resumeTag(ge::Mixer::SFX_TAG);
+  mixer->setSpeed(0.5f);
+  // ... game loop ...
+  mixer->stopAll(500);
+}
+
+int main() {
+  ge::Init::SDL();
+  ge::Init::SDLAudio();
+
+  runWithSound();
+
+  // every Mixer, Audio, Track and player must be destroyed before this
+  ge::Init::quitSDLAudio();
+  ge::Init::quitSDL();
+}
+```
+
 # Todo
 Wrap SDL IO.
-Port the sound module to the SDL3_mixer 3.x API.
 Figure out how to compile with CMake on Windows without opening VS.
 
 # Useful snippets
